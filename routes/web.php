@@ -1,9 +1,14 @@
 <?php
 
+use App\Http\Controllers\CategoryController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FrontController;
+use App\Http\Controllers\ProjectApplicantController;
+use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\ProjectToolController;
+use App\Http\Controllers\ToolController;
 use App\Http\Controllers\WalletController;
 
 Route::get('/', function () {
@@ -33,8 +38,8 @@ Route::middleware('auth')->group(function () {
     Route::middleware('can:apply job')->group(function (){
         Route::get('/apply/{project:slug}',[FrontController::class, 'apply_job'])->name('front.apply_job');
         Route::post('/apply/{project:slug}/submit',[FrontController::class, 'apply_job_store'])->name('front.apply_job.store');
-        Route::get('/dashboard/propasals', [DashboardController::class, 'propasals'])->name('dashboard.propasals');
-        Route::get('/dashboard/propasal/{poject}/{projectApplicant}',[DashboardController::class,'proposal_details'])->name('dashboard.proposal_details');
+        Route::get('/dashboard/proposals', [DashboardController::class, 'proposals'])->name('dashboard.proposals');
+        Route::get('/dashboard/proposal/{poject}/{projectApplicant}',[DashboardController::class,'proposal_details'])->name('dashboard.proposal_details');
     });
     Route::prefix('admin')->name('admin.')->group(function () {
         Route::middleware('can:manage wallets')->group(function () {
@@ -42,6 +47,30 @@ Route::middleware('auth')->group(function () {
             Route::get('/wallet/withdrawls', [WalletController::class,'wallet_withdrawls'])->name('withdrawls');
             Route::resource('wallet_transactions',WalletController::class);
 
+        });
+
+        Route::middleware('can:manage applicants')->group(function () {
+            Route::resource('project_applicants',ProjectApplicantController::class);
+        });
+
+        Route::middleware('can:manage projects')->group(function () {
+            Route::resource('projects',ProjectController::class);
+
+        Route::post('/project/{projectApplicant}/completed', [ProjectController::class,'complete_project_store'])->name('complete_project.store');
+        
+        Route::get('/project/{project}/tools', [ProjectController::class,'tools'])->name('project.tools');
+
+        Route::post('/project/{project}/tools/store', [ProjectController::class,'tools_store'])->name('project.tools.store');
+        
+        Route::resource('project_tools',ProjectToolController::class);
+
+        });
+        Route::middleware('can:manage categories')->group(function () {
+            Route::resource('categories',CategoryController::class);
+        });
+
+        Route::middleware('can:manage tools')->group(function () {
+            Route::resource('tools',ToolController::class);
         });
     });
 });
